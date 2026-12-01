@@ -6,7 +6,101 @@ info:
 servers:
   - url: http://localhost:8080
     description: Servidor local previsto
-paths: {}
+paths:
+  /api/v1/borradores:
+    post:
+      summary: Crea un borrador de evento intercultural
+      description: Requiere rol DOCENTE.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Si se repite la petición con la misma clave, no se crea otro borrador.
+          schema:
+            type: string
+            format: uuid
+          example: 3f2b8c1e-7a4d-4e9b-9c6a-1d5f0a2b7e41
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BorradorSolicitud'
+      responses:
+        '201':
+          description: Borrador creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorradorRespuesta'
+        '200':
+          description: Petición repetida; devuelve el borrador ya creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorradorRespuesta'
+        '400':
+          description: Datos inválidos o clave ausente o reutilizada con otros datos
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: La hora de fin debe ser posterior a la hora de inicio.
+                instance: /api/v1/borradores
+        '401':
+          description: Falta el token o no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: No se envió un token válido.
+                instance: /api/v1/borradores
+        '403':
+          description: El usuario no tiene rol DOCENTE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/sin-permiso
+                title: Sin permiso
+                status: 403
+                detail: Solo un docente puede crear borradores.
+                instance: /api/v1/borradores
+        '404':
+          description: El tipo de evento o el lugar no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: No existe un lugar con el identificador 999.
+                instance: /api/v1/borradores
+        '500':
+          description: Error inesperado del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: Ocurrió un error inesperado al crear el borrador.
+                instance: /api/v1/borradores
 components:
   securitySchemes:
     bearerAuth:
