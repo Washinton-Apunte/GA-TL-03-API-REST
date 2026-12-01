@@ -377,6 +377,89 @@ paths:
                 status: 500
                 detail: Ocurrió un error inesperado al resolver la propuesta.
                 instance: /api/v1/propuestas/8
+  /api/v1/eventos:
+    get:
+      summary: Lista los eventos aprobados con paginación
+      description: Requiere un usuario autenticado. Si no hay eventos, la página 0 se devuelve vacía.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pagina
+          in: query
+          required: false
+          description: Número de página; empieza en 0.
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            default: 0
+          example: 0
+        - name: tamano
+          in: query
+          required: false
+          description: Cantidad de eventos por página.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+      responses:
+        '200':
+          description: Página de eventos aprobados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaEventos'
+        '400':
+          description: Los parámetros de paginación no son válidos
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: El tamano debe estar entre 1 y 100.
+                instance: /api/v1/eventos
+        '401':
+          description: Falta el token o no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: No se envió un token válido.
+                instance: /api/v1/eventos
+        '404':
+          description: La página solicitada no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: No existe la página 999 de eventos.
+                instance: /api/v1/eventos
+        '500':
+          description: Error inesperado del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: Ocurrió un error inesperado al listar los eventos.
+                instance: /api/v1/eventos
 components:
   securitySchemes:
     bearerAuth:
