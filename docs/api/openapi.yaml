@@ -13,3 +13,40 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+  schemas:
+    ErrorResponse:
+      type: object
+      description: Formato único de error, basado en Problem Details (RFC 9457)
+      required: [type, title, status, detail, instance]
+      properties:
+        type:
+          type: string
+          format: uri
+          example: https://srei.example/problemas/no-encontrado
+        title:
+          type: string
+          example: Recurso no encontrado
+        status:
+          type: integer
+          format: int32
+          example: 404
+        detail:
+          type: string
+          example: No existe un borrador con el identificador 999.
+        instance:
+          type: string
+          format: uri-reference
+          example: /api/v1/borradores/999
+        errores:
+          type: array
+          description: Detalle por campo cuando falla una validación
+          items:
+            type: object
+            required: [campo, mensaje]
+            properties:
+              campo:
+                type: string
+                example: titulo
+              mensaje:
+                type: string
+                example: El título es obligatorio.
