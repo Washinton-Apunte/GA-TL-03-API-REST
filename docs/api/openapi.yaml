@@ -184,6 +184,91 @@ paths:
                 status: 500
                 detail: Ocurrió un error inesperado al consultar el borrador.
                 instance: /api/v1/borradores/15
+  /api/v1/propuestas:
+    post:
+      summary: Envía un borrador a revisión como propuesta
+      description: Requiere rol DOCENTE y ser propietario del borrador. Cada borrador genera una sola propuesta.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PropuestaSolicitud'
+      responses:
+        '201':
+          description: Propuesta creada en estado PENDIENTE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropuestaRespuesta'
+        '200':
+          description: El borrador ya se había enviado; devuelve la propuesta existente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropuestaRespuesta'
+        '400':
+          description: La solicitud o el borrador no están completos o no son válidos
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: El borrador no cumple las condiciones para enviarse.
+                instance: /api/v1/propuestas
+        '401':
+          description: Falta el token o no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: No se envió un token válido.
+                instance: /api/v1/propuestas
+        '403':
+          description: El usuario no es el docente propietario
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/sin-permiso
+                title: Sin permiso
+                status: 403
+                detail: Solo el docente propietario puede enviar este borrador.
+                instance: /api/v1/propuestas
+        '404':
+          description: El borrador no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: No existe un borrador con el identificador 999.
+                instance: /api/v1/propuestas
+        '500':
+          description: Error inesperado del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: Ocurrió un error inesperado al enviar la propuesta.
+                instance: /api/v1/propuestas
 components:
   securitySchemes:
     bearerAuth:
