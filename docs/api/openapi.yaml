@@ -420,3 +420,17 @@ components:
           nullable: true
           description: Motivo del rechazo; null mientras no exista.
           example: null
+    DecisionSolicitud:
+      type: object
+      required: [estado]
+      properties:
+        estado:
+          type: string
+          enum: [APROBADO, RECHAZADO]
+          example: RECHAZADO
+        observacion:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Obligatoria cuando el estado es RECHAZADO.
+          example: Falta precisar las actividades programadas del festival.
