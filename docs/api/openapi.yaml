@@ -53,6 +53,9 @@ paths:
                 status: 400
                 detail: La hora de fin debe ser posterior a la hora de inicio.
                 instance: /api/v1/borradores
+                errores:
+                  - campo: horaFin
+                    mensaje: La hora de fin debe ser posterior a la hora de inicio.
         '401':
           description: Falta el token o no es válido
           content:
