@@ -290,3 +290,48 @@ components:
               type: string
               format: date-time
               example: "2026-11-30T10:15:00-05:00"
+    PropuestaSolicitud:
+      type: object
+      required: [borradorId]
+      properties:
+        borradorId:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Borrador que se envía a revisión.
+          example: 15
+    PropuestaRespuesta:
+      type: object
+      required: [id, borradorId, estado, fechaEnvio, fechaResolucion, observacion]
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 8
+        borradorId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 15
+        estado:
+          type: string
+          enum: [PENDIENTE, APROBADO, RECHAZADO]
+          example: PENDIENTE
+        fechaEnvio:
+          type: string
+          format: date-time
+          description: La asigna el servidor.
+          example: "2026-11-30T10:30:00-05:00"
+        fechaResolucion:
+          type: string
+          format: date-time
+          nullable: true
+          description: Es null mientras la propuesta está pendiente.
+          example: null
+        observacion:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: Motivo del rechazo; null mientras no exista.
+          example: null
