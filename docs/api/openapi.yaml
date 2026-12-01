@@ -269,6 +269,114 @@ paths:
                 status: 500
                 detail: Ocurrió un error inesperado al enviar la propuesta.
                 instance: /api/v1/propuestas
+  /api/v1/propuestas/{id}:
+    patch:
+      summary: Aprueba o rechaza una propuesta pendiente
+      description: Requiere rol COORDINADOR. El rechazo exige una observación.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador de la propuesta
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          example: 8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionSolicitud'
+      responses:
+        '200':
+          description: Decisión registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropuestaRespuesta'
+              example:
+                id: 8
+                borradorId: 15
+                estado: RECHAZADO
+                fechaEnvio: "2026-11-30T10:30:00-05:00"
+                fechaResolucion: "2026-12-01T09:00:00-05:00"
+                observacion: Falta precisar las actividades programadas del festival.
+        '400':
+          description: El id o los datos de la decisión no son válidos
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: La observación es obligatoria al rechazar una propuesta.
+                instance: /api/v1/propuestas/8
+        '401':
+          description: Falta el token o no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: No se envió un token válido.
+                instance: /api/v1/propuestas/8
+        '403':
+          description: El usuario no tiene rol COORDINADOR
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/sin-permiso
+                title: Sin permiso
+                status: 403
+                detail: Solo un coordinador puede resolver propuestas.
+                instance: /api/v1/propuestas/8
+        '404':
+          description: La propuesta no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: No existe una propuesta con el identificador 999.
+                instance: /api/v1/propuestas/999
+        '409':
+          description: La propuesta ya fue resuelta
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/conflicto
+                title: Conflicto
+                status: 409
+                detail: La propuesta 8 ya no está pendiente.
+                instance: /api/v1/propuestas/8
+        '500':
+          description: Error inesperado del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: Ocurrió un error inesperado al resolver la propuesta.
+                instance: /api/v1/propuestas/8
 components:
   securitySchemes:
     bearerAuth:
