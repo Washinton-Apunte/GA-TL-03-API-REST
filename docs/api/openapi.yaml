@@ -101,6 +101,89 @@ paths:
                 status: 500
                 detail: Ocurrió un error inesperado al crear el borrador.
                 instance: /api/v1/borradores
+  /api/v1/borradores/{id}:
+    get:
+      summary: Consulta un borrador por su identificador
+      description: Requiere rol DOCENTE. Solo su propietario puede consultarlo.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador del borrador
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          example: 15
+      responses:
+        '200':
+          description: Borrador encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorradorRespuesta'
+        '400':
+          description: El identificador no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: El id debe ser un entero mayor o igual a 1.
+                instance: /api/v1/borradores/abc
+        '401':
+          description: Falta el token o no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: No se envió un token válido.
+                instance: /api/v1/borradores/15
+        '403':
+          description: El usuario no es el docente propietario
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/sin-permiso
+                title: Sin permiso
+                status: 403
+                detail: Solo el docente propietario puede consultar este borrador.
+                instance: /api/v1/borradores/15
+        '404':
+          description: El borrador no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: No existe un borrador con el identificador 999.
+                instance: /api/v1/borradores/999
+        '500':
+          description: Error inesperado del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: Ocurrió un error inesperado al consultar el borrador.
+                instance: /api/v1/borradores/15
 components:
   securitySchemes:
     bearerAuth:
