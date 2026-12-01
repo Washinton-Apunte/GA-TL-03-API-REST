@@ -1,0 +1,9 @@
+openapi: 3.0.3
+info:
+  title: SREI - API de servicio-eventos
+  version: 1.0.0
+  description: "API del servicio-eventos del SREI para preparar y enviar propuestas de eventos interculturales, aprobarlas o rechazarlas y consultar los eventos con paginación."
+servers:
+  - url: http://localhost:8080
+    description: Servidor local previsto
+paths: {}
