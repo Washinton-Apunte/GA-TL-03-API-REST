@@ -7,3 +7,9 @@ servers:
   - url: http://localhost:8080
     description: Servidor local previsto
 paths: {}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
